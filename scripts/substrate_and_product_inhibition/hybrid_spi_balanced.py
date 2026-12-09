@@ -42,7 +42,8 @@ if __name__ == "__main__":
     # Seed feed. F_init is a constant, or a sequence of (hours, F) segments
     # carrying the bang/batch/singular shape of the answer; _seed_feed expands it
     # to one value per control node, which is what the rollout and z0 need.
-    F_init = ((0.1, 2.0), (7.7, 0.0), (26.4, 0.333), (5.3, 0.0))
+    #F_init = ((0.1, 2.0), (7.7, 0.0), (26.4, 0.333), (5.3, 0.0))
+    F_init = 0.5
     F_seed = _seed_feed(F_init, N, tf)            # (N,) one value per control node
 
     def _sim(x, F):
