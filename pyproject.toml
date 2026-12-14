@@ -41,6 +41,8 @@ line-length = 80
 
 [tool.pytest.ini_options]
 pythonpath = "src"
+markers = ["slow: long regression solves (minutes); run with `pytest -m slow`"]
+addopts = "-m 'not slow'"
 
 filterwarnings = [
     "ignore:jax\\.interpreters\\.batching\\.NotMapped is deprecated:DeprecationWarning",
