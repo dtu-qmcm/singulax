@@ -107,7 +107,7 @@ if __name__ == "__main__":
     print("PV(tf)      =", round(float(x_tf[2]), 4))
 
     # ================================ PLOTS ================================
-    fig_dir = Path(__file__).resolve().parents[4] / "figures"
+    fig_dir = Path(__file__).resolve().parents[3] / "figures"
     fig_dir.mkdir(exist_ok=True)
 
     # ---------- STAGE 1: direct-collocation solution ----------

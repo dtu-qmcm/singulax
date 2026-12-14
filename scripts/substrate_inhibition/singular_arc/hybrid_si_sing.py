@@ -139,7 +139,7 @@ if __name__ == "__main__":
     print("Final PV =", y_plot[-1, 2])
     print("Final V  =", y_plot[-1, 3])
 
-    fig_dir = Path(__file__).resolve().parents[4] / "figures"
+    fig_dir = Path(__file__).resolve().parents[3] / "figures"
     fig_dir.mkdir(exist_ok=True)
 
     # ---- STAGE 1 PLOT ----

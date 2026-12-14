@@ -1,9 +1,9 @@
 """
-Analytical approach to solve the case where the optimal control structure is Fsin->Fb(=0).
+Analytical approach to solve the case where the control structure is
+known to follow Fmax->Fsin->Fb(0).
 On the singular arc the optimum holds S at S* = sqrt(Ks*Ki), giving the analytical feed
     F = sigma(S*) * XV / (S_F - S*)
-Forward integration of the problem is used in this script.
-"""
+ """
 import diffrax
 import os
 from pathlib import Path
@@ -13,29 +13,30 @@ import matplotlib.pyplot as plt
 import numpy as np
 import jax.numpy as jnp
 import jax
-from singulax.substrate_inhibition.analytical import states_analytical_sol, calculate_real_feed, volume_cond
+from singulax.substrate_inhibition.analytical import states_analytical_sol, calculate_real_feed, states_analytical_sol_bang, S_star_cond
 
 jax.config.update("jax_enable_x64", True)
 
 Ks = 0.1
 Ki = 100
-S0 = jnp.sqrt(Ks*Ki)
-y0 = jnp.array([10, jnp.log(S0*1), 0., 1.])
+S0 = 1e-6   # initial substrate concentration, must be < S* = sqrt(Ks*Ki) ≈ 3.16
+F_max = 2.0
+y0 = jnp.array([10, jnp.log(S0 * 1.0), 0., 1.])
 S_F = 150
 V_max = 4
 t_end = 9.0
 
 root_finder = optx.Newton(1e-5, 1e-5, optx.rms_norm)
-event = diffrax.Event(volume_cond, root_finder)
+event = diffrax.Event(S_star_cond, root_finder)
 
-# Run the SINGULAR phase to find t_switch
+# Run the BANG phase to find t_switch (when S reaches S*)
 sol = diffeqsolve(
-    ODETerm(states_analytical_sol), 
+    ODETerm(states_analytical_sol_bang),
     Kvaerno5(),
     t0=0, t1=t_end, dt0=0.01, y0=y0,
     event=event,
     stepsize_controller=diffrax.PIDController(rtol=1e-8, atol=1e-8, dtmin=1e-10),
-    args=(S_F, V_max)
+    args=(S_F, F_max)
 )
 t_switch = sol.ts.squeeze()
 
@@ -43,12 +44,12 @@ print(f"Switching time:", t_switch)
 
 # Solve ODE in two phases
 solution_to_tswitch = diffeqsolve(
-    ODETerm(states_analytical_sol), 
+    ODETerm(states_analytical_sol_bang),
     Kvaerno5(),
     t0=0, t1=t_switch, dt0=0.01, y0=y0,
     stepsize_controller=diffrax.PIDController(rtol=1e-8, atol=1e-8, dtmin=1e-10),
     saveat=diffrax.SaveAt(ts=jnp.linspace(0.0, t_switch, 500)),
-    args=(S_F, V_max)
+    args=(S_F, F_max)
 )
 y_at_switch = solution_to_tswitch.ys[-1]
 
@@ -98,8 +99,10 @@ axes[1].set_title('S and P concentration')
 axes[1].grid(True)
 axes[1].legend()
 
-# Plot feed
-F_actual = jax.vmap(lambda y: calculate_real_feed(jnp.array([y[0], jnp.exp(y[1]), y[2], y[3]]), (S_F, V_max, Ks, Ki)))(y_max)
+# Plot feed: F_max during bang phase, singular feed during singular arc
+F_bang = jnp.full(solution_to_tswitch.ts.shape, F_max)
+F_sing = jax.vmap(lambda y: calculate_real_feed(jnp.array([y[0], jnp.exp(y[1]), y[2], y[3]]), (S_F, V_max, Ks, Ki)))(solution_to_end.ys)
+F_actual = jnp.concatenate([F_bang, F_sing])
 axes[2].plot(t_max, F_actual, label='Feed Rate', color='royalblue')
 axes[2].set_ylabel('Feed rate (L/h)')
 axes[2].set_xlabel('Time (h)')
@@ -114,9 +117,9 @@ print("Final PV value", y_max[-1, 2])
 print("Final V value", y_max[-1, 3])
 
 plt.tight_layout(rect=[0, 0.03, 1, 0.96])
-fig_dir = Path(__file__).resolve().parents[4] / "figures"
+fig_dir = Path(__file__).resolve().parents[3] / "figures"
 fig_dir.mkdir(exist_ok=True)
-file_name = "output_ana_si_sing_and_batch.png"
+file_name = "output_ana_si_bang_sing_batch.png"
 output_path = fig_dir / file_name
 plt.savefig(output_path, facecolor='white')
 plt.show()

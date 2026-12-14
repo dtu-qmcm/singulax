@@ -99,7 +99,7 @@ if __name__ == "__main__":
     print("  residuals =", np.round(np.asarray(res_r), 8))
 
     # PLOTS
-    fig_dir = Path(__file__).resolve().parents[4] / "figures"
+    fig_dir = Path(__file__).resolve().parents[3] / "figures"
     fig_dir.mkdir(exist_ok=True)
     tX = t_grid                                 # state nodes (N+1)
     tU = t_grid[:-1]                            # control nodes (N), piecewise constant
