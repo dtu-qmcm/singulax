@@ -36,17 +36,16 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 HERE = Path(__file__).resolve().parent
-MC = HERE / "mc_sampling"
-sys.path.insert(0, str(MC))
+sys.path.insert(0, str(HERE))         # for sampling_spi, which sits next to this file
 
 from singulax.substrate_product_inhibition.hybrid import DEFAULT_CONFIG   # noqa: E402
 from singulax.substrate_product_inhibition.odes import f_vec, g_vec       # noqa: E402
 from sampling_spi import params_from_row                                  # noqa: E402
 
 CFG = DEFAULT_CONFIG
-ENSEMBLE = MC / "feed_ensemble_balanced_cv20.npz"
-NOMINAL = MC / "feed_nominal_balanced.npz"
-FIG_DIR = HERE.parents[1] / "figures"
+ENSEMBLE = HERE / "feed_ensemble_balanced_cv20.npz"
+NOMINAL = HERE / "feed_nominal_balanced.npz"
+FIG_DIR = HERE.parents[2] / "figures"
 FIG_DIR.mkdir(exist_ok=True)
 FIGURE = FIG_DIR / "spi_crossfeed.png"
 
